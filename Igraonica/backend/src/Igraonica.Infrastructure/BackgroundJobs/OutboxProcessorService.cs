@@ -45,7 +45,7 @@ public class OutboxProcessorService : BackgroundService
         }
     }
 
-    private async Task ProcessBatchAsync(CancellationToken ct)
+    public async Task ProcessBatchAsync(CancellationToken ct)
     {
         using var scope = _scopeFactory.CreateScope();
         var outbox = scope.ServiceProvider.GetRequiredService<IOutboxRepository>();

@@ -111,8 +111,8 @@ Novi nalog: registracija → poruka za potvrdu u Mailpit-u (http://localhost:802
 
 ```bash
 cd backend
-dotnet test tests/Igraonica.UnitTests          # 134 jedinicna testova, ne treba baza
-dotnet test tests/Igraonica.IntegrationTests   # 55 integracionih testa, Docker Desktop mora biti pokrenut
+dotnet test tests/Igraonica.UnitTests          # 134 jedinicna testa, ne treba baza
+dotnet test tests/Igraonica.IntegrationTests   # 66 integracionih testova, Docker Desktop mora biti pokrenut
 dotnet test                                    # svi testovi
 ```
 

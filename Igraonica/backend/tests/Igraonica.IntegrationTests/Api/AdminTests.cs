@@ -156,4 +156,21 @@ public class AdminTests(ApiFactory factory) : ApiTestBase(factory)
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
+
+    [Fact]
+    public async Task Administrator_dodaje_termin_koji_se_odmah_nudi_klijentima()
+    {
+        var admin = await AdminAsync();
+
+        var response = await admin.PostAsJsonAsync("/api/admin/timeslots",
+            new CreateTimeSlotRequest(new TimeOnly(19, 0), new TimeOnly(21, 0), "Vecernji termin"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var created = await response.Content.ReadFromJsonAsync<TimeSlotDto>();
+        var offered = await Anonymous().GetFromJsonAsync<List<TimeSlotDto>>("/api/timeslots");
+        offered!.Should().Contain(t => t.Id == created!.Id && t.Name == "Vecernji termin");
+
+        // termin se iskljucuje da ne bi uticao na ostale testove
+        await admin.PutAsJsonAsync($"/api/admin/timeslots/{created!.Id}/active", new SetTimeSlotActiveRequest(false));
+    }
 }

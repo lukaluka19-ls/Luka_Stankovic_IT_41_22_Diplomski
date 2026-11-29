@@ -20,6 +20,11 @@ builder.Services.AddHealthChecks()
 
 var app = builder.Build();
 
+// Van razvoja pregledac se obavestava da sajtu pristupa iskljucivo preko HTTPS-a.
+// Sam sertifikat postavlja se na obrnutom posredniku ispred kontejnera.
+if (!app.Environment.IsDevelopment())
+    app.UseHsts();
+
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseSerilogRequestLogging();
 app.UseCors(WebApiExtensions.ClientCorsPolicy);
