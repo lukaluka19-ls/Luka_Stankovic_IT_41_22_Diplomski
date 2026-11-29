@@ -29,6 +29,77 @@
   --color-cyan-light: #e2f9fa;
 
   --color-danger: #e0577c;
+
+  /* Meke ivice: svi rounded-* razredi u aplikaciji dobijaju vece zaobljenje. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+
+  /* Meke senke: veci i blazi preliv umesto ostre ivice. */
+  --shadow-sm: 0 2px 10px -2px rgb(12 16 36 / 0.08), 0 1px 3px -1px rgb(12 16 36 / 0.05);
+  --shadow-md: 0 8px 24px -6px rgb(12 16 36 / 0.12), 0 2px 8px -2px rgb(12 16 36 / 0.06);
+  --shadow-lg: 0 16px 40px -10px rgb(12 16 36 / 0.16), 0 4px 12px -4px rgb(12 16 36 / 0.08);
+  --shadow-2xl: 0 30px 70px -20px rgb(12 16 36 / 0.35);
+
+  --animate-fade-in: fade-in 0.35s ease-out both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  /* Polja, padajuce liste i slike su zaobljeni i kada nemaju sopstveni razred. */
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    border-radius: var(--radius-xl);
+  }
+
+  input[type='checkbox'] {
+    border-radius: var(--radius-sm);
+  }
+
+  img,
+  video,
+  iframe {
+    border-radius: inherit;
+  }
+
+  table {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  /* Blag prsten oko elementa u fokusu umesto ostrog obrisa pregledaca. */
+  :focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-purple) 35%, transparent);
+    outline-offset: 2px;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-fade-in {
+    animation: none;
+  }
 }
 
 body {

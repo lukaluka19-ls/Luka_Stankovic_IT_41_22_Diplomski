@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { GALLERY_PHOTOS } from '../lib/galleryPhotos'
+import { LazyImage } from '../components/ui/LazyImage'
 
 export function GalleryPage() {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
@@ -20,7 +21,7 @@ export function GalleryPage() {
             onClick={() => setOpenIndex(i)}
             className="block w-full overflow-hidden rounded-xl border border-border bg-white shadow-sm transition-transform hover:-translate-y-0.5 hover:shadow-md"
           >
-            <img src={photo.src} alt={photo.alt} loading="lazy" className="w-full object-cover" />
+            <LazyImage src={photo.src} alt={photo.alt} className="w-full object-cover" />
           </button>
         ))}
       </div>

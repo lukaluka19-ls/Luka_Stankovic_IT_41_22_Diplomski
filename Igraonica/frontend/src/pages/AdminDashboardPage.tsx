@@ -1,10 +1,22 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import clsx from 'clsx'
 import { AdminStatistics } from '../features/admin/components/AdminStatistics'
 import { AdminReservationsTable } from '../features/admin/components/AdminReservationsTable'
-import { AdminPackages } from '../features/admin/components/AdminPackages'
-import { AdminTimeSlots } from '../features/admin/components/AdminTimeSlots'
-import { AdminAuditLog } from '../features/admin/components/AdminAuditLog'
+
+// Kartice koje se redje koriste preuzimaju se tek kada ih administrator otvori.
+const AdminPackages = lazy(() =>
+  import('../features/admin/components/AdminPackages').then((m) => ({ default: m.AdminPackages })),
+)
+const AdminTimeSlots = lazy(() =>
+  import('../features/admin/components/AdminTimeSlots').then((m) => ({ default: m.AdminTimeSlots })),
+)
+const AdminAuditLog = lazy(() =>
+  import('../features/admin/components/AdminAuditLog').then((m) => ({ default: m.AdminAuditLog })),
+)
+
+function TabLoader() {
+  return <div className="h-64 animate-pulse rounded-3xl bg-white shadow-sm shadow-navy/5" role="status" aria-label="Ucitavanje" />
+}
 
 const TABS = [
   { id: 'reservations', label: 'Rezervacije' },
@@ -40,10 +52,14 @@ export function AdminDashboardPage() {
         ))}
       </div>
 
-      {tab === 'reservations' && <AdminReservationsTable />}
-      {tab === 'packages' && <AdminPackages />}
-      {tab === 'timeslots' && <AdminTimeSlots />}
-      {tab === 'audit' && <AdminAuditLog />}
+      <Suspense fallback={<TabLoader />}>
+        <div key={tab} className="animate-fade-in">
+          {tab === 'reservations' && <AdminReservationsTable />}
+          {tab === 'packages' && <AdminPackages />}
+          {tab === 'timeslots' && <AdminTimeSlots />}
+          {tab === 'audit' && <AdminAuditLog />}
+        </div>
+      </Suspense>
     </div>
   )
 }
