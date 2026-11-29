@@ -13,6 +13,8 @@ interface RetriableRequest extends InternalAxiosRequestConfig {
 
 export const apiClient = axios.create({
   baseURL: '/api',
+  // Bez ogranicenja dugme bi ostalo u stanju ucitavanja zauvek ako server ne odgovori.
+  timeout: 20_000,
 })
 
 apiClient.interceptors.request.use((config) => {
@@ -62,8 +64,17 @@ apiClient.interceptors.response.use(
   },
 )
 
+const SERVER_UNAVAILABLE = 'Server trenutno nije dostupan. Pokusajte ponovo za nekoliko trenutaka.'
+
 function toApiError(error: AxiosError): ApiError {
-  const data = error.response?.data as { detail?: string; errorCode?: string } | undefined
+  const status = error.response?.status
+
+  // Nema odgovora (istekao rok, prekinuta veza) ili posrednik ne moze da dodje do servera.
+  if (!error.response || status === 502 || status === 503 || status === 504) {
+    return { status, detail: SERVER_UNAVAILABLE, errorCode: 'SERVER_UNAVAILABLE' }
+  }
+
+  const data = error.response.data as { detail?: string; errorCode?: string } | undefined
   return {
     status: error.response?.status,
     detail: data?.detail,
