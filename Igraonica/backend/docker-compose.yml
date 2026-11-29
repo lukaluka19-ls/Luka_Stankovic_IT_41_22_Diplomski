@@ -1,0 +1,49 @@
+# Serverski deo: baza podataka, API i Mailpit (lazni SMTP server za pregled poslatih poruka).
+# Pokretanje: docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: igraonica
+      POSTGRES_USER: igraonica_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD nije podesen u .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U igraonica_user -d igraonica"]
+      interval: 10s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Igraonica.WebAPI/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: "Host=db;Database=igraonica;Username=igraonica_user;Password=${DB_PASSWORD}"
+      Jwt__Key: ${JWT_KEY:?JWT_KEY nije podesen u .env}
+      Database__ApplyMigrations: "true"
+      Database__Seed: "true"
+      Email__Host: ${EMAIL_HOST:-mail}
+      Email__Port: ${EMAIL_PORT:-1025}
+      Email__Username: ${EMAIL_USERNAME:-}
+      Email__Password: ${EMAIL_PASSWORD:-}
+      Email__UseSsl: ${EMAIL_USE_SSL:-false}
+      Client__BaseUrl: ${CLIENT_URL:-http://localhost:3000}
+      Cors__AllowedOrigins__0: ${CLIENT_URL:-http://localhost:3000}
+    ports:
+      - "5000:8080"
+
+  mail:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  pgdata:
